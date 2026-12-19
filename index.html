@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEMS: Geometry-Enhanced Modeling and Sampling for HOI Video Generation</title>
+<meta name="description" content="GEMS lets a video generator think in 3D space: it keeps the 3D geometry and motion of every hand, body and object while generating human-object interaction videos.">
+<style>
+:root{
+  --text:rgb(33,37,41); --title:#363636; --muted:#4a4a4a; --link:rgb(32,156,238);
+  --band-gray:#f5f5f5; --card-border:#e5e5e5; --pill-border:#dbdbdb;
+  --title-font:"Google Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--text);font-size:16px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* full-width bands, white and light gray alternating, each with a centered container */
+.band{padding:48px 24px;background:#fff}
+.band.gray{background:var(--band-gray)}
+.wrap{max-width:960px;margin:0 auto}
+.wrap.wide{max-width:1180px}
+
+/* header */
+.band.hero{padding-bottom:24px}
+.wrap.wrap-hero{max-width:1240px}
+h1{font-family:var(--title-font);text-align:center;font-size:clamp(28px,3.6vw,48px);font-weight:600;
+  color:var(--title);line-height:1.15;text-wrap:balance;margin:0 auto 24px}
+.authors,.affil,.venue{font-family:var(--title-font);text-align:center;font-size:20px;margin:0 0 4px}
+.author{color:var(--link)}
+.affil{color:var(--title)}
+.venue{color:var(--title);margin:0 0 20px}
+.project-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0}
+.project-actions a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:7px 20px;border-radius:9999px;
+  background:#363636;border:1px solid transparent;color:#fff;font-size:16px;line-height:1.5;
+  text-decoration:none;white-space:nowrap;transition:background .15s}
+.project-actions a:hover{background:#292929;text-decoration:none}
+.project-actions a.disabled{opacity:.5;cursor:default}
+.project-actions a.disabled:hover{background:#363636}
+.project-actions small{font-size:.8em}
+.project-actions svg{width:16px;height:16px;flex:none}
+
+/* headings and section text */
+h2{font-family:var(--title-font);text-align:center;font-size:32px;font-weight:600;color:var(--title);
+  line-height:1.125;margin:0 0 20px}
+h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:600;color:var(--title);
+  line-height:1.25;margin:40px 0 16px}
+.section-note{font-size:16px;line-height:1.5;text-align:justify;max-width:960px;margin:0 auto 24px}
+.overview-text{font-size:16px;line-height:1.5;text-align:justify;margin:24px 0 0}
+
+/* figures */
+.figure-card{background:#fff;border:1px solid var(--card-border);border-radius:10px;overflow:hidden}
+.figure-card img{display:block;width:100%;height:auto}
+.figure-caption{text-align:center;color:var(--muted);font-size:14px;margin:10px auto 0}
+
+/* video grids */
+.video-grid{display:grid;gap:14px 12px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.video-cell{min-width:0}
+.video-label{color:var(--muted);font-size:15px;font-weight:500;text-align:center;margin:0 0 5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+.video-label.ours{color:var(--title);font-weight:700}
+.video-cell video,.video-cell img{display:block;width:100%;height:auto;aspect-ratio:672/384;object-fit:cover;
+  border-radius:6px;box-shadow:var(--shadow);background:#eee}
+
+/* egocentric: 4 per row, a shorter last row is centered */
+.grid-ego{display:flex;flex-wrap:wrap;justify-content:center}
+.grid-ego>.video-cell{flex:0 0 calc((100% - 36px) / 4)}
+.video-frame{position:relative}
+.video-label.flag,.video-label.ours.flag{color:var(--flag,#e5484d)}
+
+/* failure boxes, positioned in percent of the 672x384 frame */
+.fail-box{position:absolute;border:3px solid var(--k);border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.55);
+  pointer-events:none}
+.k-distortion{--k:#f0962e}.k-extra{--k:#b24fd3}.k-missing{--k:#3a9fe6}.k-penetration{--k:#d8475f}.k-motion{--k:#0e9f9a}.k-ref{--k:#7386a3}
+.fail-box.k-missing{border-style:dashed;box-shadow:none}
+.swatch{display:inline-block;width:.95em;height:.72em;border:2.5px solid var(--k);border-radius:2px;margin-right:.45em;vertical-align:-.02em;box-sizing:border-box}
+.swatch.k-missing{border-style:dashed}
+.moments button.active .swatch{background:#fff}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;margin:20px auto 0;font-size:14px}
+.legend span.item{color:var(--k);white-space:nowrap}
+
+/* conditions: input image and text instruction above each example */
+.cond{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto 22px;max-width:820px;text-align:center}
+.cond-img{flex:none;width:240px;margin:0}
+.cond-img img{display:block;width:240px;height:auto;aspect-ratio:672/384;object-fit:cover;border-radius:6px;
+  box-shadow:var(--shadow);background:#eee}
+.cond-text{flex:none;min-width:0}
+.cond-label{color:#7a7a7a;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:0 0 5px}
+.cond-prompt{margin:0;font-style:italic;font-size:18px;line-height:1.5;color:var(--text)}
+
+/* failure moments: Play all and frame pills */
+.moments{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px auto 0;max-width:1000px}
+.moments button{font:inherit;font-size:14px;line-height:1.5;padding:5px 14px;border-radius:9999px;
+  border:1px solid var(--pill-border);background:#fff;color:var(--title);cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s}
+.moments button:hover{border-color:#b5b5b5}
+.moments button.active{background:#363636;color:#fff;border-color:#363636}
+.moments .fr{font-family:var(--mono);font-size:13px}
+
+/* carousel: one slide at a time inside a white card */
+.carousel-container{position:relative;margin:0 auto}
+.carousel-viewport{overflow:hidden;background:#fff;border:1px solid var(--card-border);border-radius:10px}
+.carousel-track{display:flex;transition:transform .4s ease}
+.carousel-slide{min-width:100%;padding:18px 20px 20px}
+/* arrows: centered on the card (the dots row below is 16px margin + 14px) */
+.carousel-btn{position:absolute;top:calc(50% - 15px);transform:translateY(-50%);width:42px;height:42px;
+  border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.95);box-shadow:0 2px 5px rgba(50,50,50,.1);
+  cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;transition:box-shadow .15s}
+.carousel-btn::before{content:"";width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.carousel-btn.prev::before{border-right:10px solid #3a3a3a;margin-left:-3px}
+.carousel-btn.next::before{border-left:10px solid #3a3a3a;margin-right:-3px}
+.carousel-btn:hover{box-shadow:0 2px 8px rgba(50,50,50,.25)}
+.carousel-btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.carousel-btn.prev{left:-21px}
+.carousel-btn.next{right:-21px}
+.carousel-dots{display:flex;justify-content:center;align-items:center;gap:10px;height:14px;margin-top:16px}
+.carousel-dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:#bcbcbc;cursor:pointer;flex:none}
+.carousel-dots button.active{width:14px;height:14px;background:#363636}
+
+/* footer */
+.band.footer{background:#fafafa;padding:32px 24px}
+
+@media (max-width:860px){
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-ego>.video-cell{flex-basis:calc((100% - 12px) / 2)}
+}
+@media (max-width:700px){
+  .band{padding:36px 16px}
+  .band.hero{padding-bottom:20px}
+  h2{font-size:26px}
+  h3{font-size:20px;margin-top:32px}
+  .authors,.affil,.venue{font-size:17px}
+  .cond-prompt{font-size:16px}
+  .carousel-slide{padding:14px 12px 16px}
+  .carousel-btn{width:36px;height:36px}
+  .carousel-btn.prev{left:-12px}
+  .carousel-btn.next{right:-12px}
+}
+@media (max-width:480px){
+  .grid-4{grid-template-columns:1fr}
+  .grid-ego>.video-cell{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .carousel-track{transition:none}
+  .video-label{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- header -->
+<section class="band hero"><div class="wrap wrap-hero">
+<h1>GEMS: Geometry-Enhanced Modeling and Sampling<br>for HOI Video Generation</h1>
+<p class="authors"><span class="author">Zhongyi Cai</span>, <span class="author">Zhanbo Huang</span>, <span class="author">Yu Kong</span></p>
+<p class="affil">ACTION Lab, Michigan State University</p>
+<p class="venue">Under review</p>
+<div class="project-actions">
+  <!-- TODO Paper link: add href="..." target="_blank" rel="noopener", remove class "disabled", aria-disabled and the small tag -->
+  <a class="disabled" aria-disabled="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Paper <small>(coming soon)</small></a>
+  <!-- TODO Code link: add href="https://github.com/..." target="_blank" rel="noopener", remove class "disabled", aria-disabled and the small tag -->
+  <a class="disabled" aria-disabled="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+    Code <small>(coming soon)</small></a>
+</div>
+</div></section>
+
+<!-- overview -->
+<section class="band"><div class="wrap">
+<h2 id="overview">Overview</h2>
+<div class="figure-card">
+  <img src="assets/figure/teaser.jpg" width="2400" height="795" alt="GEMS: input image, generated frames, the corresponding 3D meshes, and the meshes overlaid on the generated frames" decoding="async">
+</div>
+<p class="figure-caption">Left to right: input image, three generated frames, the corresponding 3D meshes, and the meshes overlaid on the generated frames.</p>
+<p class="overview-text">Video generators trained only on pixels have nothing that keeps a hand or an object in a valid shape, so tools bend, objects vanish or duplicate, and hands merge into what they hold. <strong>GEMS</strong> lets the generator <strong>think in 3D space</strong>: while it generates, it keeps track of the <strong>3D geometry and motion of every entity</strong> in the scene (each hand, body and object). Given a first frame and a text instruction, it produces the interaction video together with synchronized 3D meshes, and the entities keep their shape and move coherently.</p>
+</div></section>
+
+<!-- egocentric -->
+<section class="band gray"><div class="wrap">
+<h2 id="motivation">Motivation</h2>
+<div class="figure-card">
+  <img src="assets/figure/motivation.jpg" width="2400" height="1114" alt="Vanilla flow matching versus geometry-enhanced flow matching along the denoising trajectory" loading="lazy" decoding="async">
+</div>
+<p class="overview-text">A standard video generator denoises in RGB feature space alone (blue). Nothing along that path checks whether the hands and objects still have a valid shape, so the final video can be physically implausible, like the bent ladle above. GEMS ties the RGB path to 3D mesh space (green): as the video is generated, the 3D geometry of each hand and object is tracked and used to keep the RGB generation geometrically consistent, which leads to a physically plausible video.</p>
+</div></section>
+
+<section class="band"><div class="wrap wide">
+<h2 id="ego">Egocentric Hand-Object Interaction</h2>
+<p class="section-note">All methods start from the same first frame, text instruction and random seed, on the same backbone (Wan2.2-5B). Videos play at half speed. In-domain examples come from the datasets used for training.</p>
+
+<h3>In-domain: TACO, OakInk2</h3>
+
+<div class="carousel-container" data-carousel>
+  <button class="carousel-btn prev" type="button" aria-label="Previous example"></button>
+  <button class="carousel-btn next" type="button" aria-label="Next example"></button>
+  <div class="carousel-viewport"><div class="carousel-track">
+
+    <!-- case00081_s0: brush and board -->
+    <div class="carousel-slide" data-sync data-clip="case00081_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/case00081_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; TACO</div><p class="cond-prompt">&ldquo;Use the brush to brush the plate.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/case00081_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/case00081_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/case00081_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/case00081_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/case00081_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/case00081_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/case00081_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- oak01273_s0: OakInk2 cut apple -->
+    <div class="carousel-slide" data-sync data-clip="oak01273_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/oak01273_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; OakInk2</div><p class="cond-prompt">&ldquo;Cut the apple with the white fruit knife.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/oak01273_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/oak01273_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/oak01273_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/oak01273_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/oak01273_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01273_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01273_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- case01825_s0: knife -->
+    <div class="carousel-slide" data-sync data-clip="case01825_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/case01825_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; TACO</div><p class="cond-prompt">&ldquo;Use the knife to scrape off the plate.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- oak01499_s0: OakInk2 green mug -->
+    <div class="carousel-slide" data-sync data-clip="oak01499_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/oak01499_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; OakInk2</div><p class="cond-prompt">&ldquo;Stir in the green mug with the rod.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+  </div></div>
+  <div class="carousel-dots"></div>
+</div>
+
+<div class="legend" aria-label="Box colors">
+  <span class="item k-distortion"><span class="swatch k-distortion"></span>Distortion</span>
+  <span class="item k-extra"><span class="swatch k-extra"></span>Extra</span>
+  <span class="item k-missing"><span class="swatch k-missing"></span>Missing</span>
+  <span class="item k-penetration"><span class="swatch k-penetration"></span>Penetration</span>
+  <span class="item k-motion"><span class="swatch k-motion"></span>Implausible motion</span>
+  <span class="item k-ref"><span class="swatch k-ref"></span>Corresponding detail</span>
+</div>
+
+</div></section>
+
+<!-- allocentric -->
+<section class="band gray"><div class="wrap wide">
+<h2 id="allo">Allocentric Full-Body Interaction</h2>
+<p class="section-note">The same idea carries over from first-person hand-object scenes to third-person, full-body human-object interaction.</p>
+
+<div class="carousel-container" data-carousel>
+  <button class="carousel-btn prev" type="button" aria-label="Previous example"></button>
+  <button class="carousel-btn next" type="button" aria-label="Next example"></button>
+  <div class="carousel-viewport"><div class="carousel-track">
+
+    <!-- ic02565_s0: toolbox -->
+    <div class="carousel-slide" data-sync data-clip="ic02565_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/allo/ic02565_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man bends down and picks up a toolbox from the floor, holds it out in front of himself at chest height, then lowers it and sets it back down on the floor.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/allo/ic02565_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/allo/ic02565_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02565_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02565_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- ic02564_s0: tennis racket -->
+    <div class="carousel-slide" data-sync data-clip="ic02564_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/allo/ic02564_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man holds a tennis racket up in front of himself and waves it around, raising it high and turning it, then lowers it and steps forward while holding it.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/allo/ic02564_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/allo/ic02564_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02564_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02564_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- ic02546_s0: chair -->
+    <div class="carousel-slide" data-sync data-clip="ic02546_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/allo/ic02546_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A woman bends over a chair, grips it and pushes it across the floor, pauses, then pushes it across the floor again before letting go and standing up.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/allo/ic02546_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/allo/ic02546_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02546_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02546_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- ic02560_s0: soccer ball -->
+    <div class="carousel-slide" data-sync data-clip="ic02560_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/allo/ic02560_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man steps up to a soccer ball and dribbles it, repeatedly tapping and rolling it back and forth while moving around it, then stops and stands beside it.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/allo/ic02560_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/allo/ic02560_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02560_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/allo/ic02560_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+  </div></div>
+  <div class="carousel-dots"></div>
+</div>
+
+<div class="legend" aria-label="Box colors">
+  <span class="item k-distortion"><span class="swatch k-distortion"></span>Distortion</span>
+  <span class="item k-extra"><span class="swatch k-extra"></span>Extra</span>
+  <span class="item k-missing"><span class="swatch k-missing"></span>Missing</span>
+  <span class="item k-penetration"><span class="swatch k-penetration"></span>Penetration</span>
+  <span class="item k-motion"><span class="swatch k-motion"></span>Implausible motion</span>
+  <span class="item k-ref"><span class="swatch k-ref"></span>Corresponding detail</span>
+</div>
+
+</div></section>
+
+<!-- geometry -->
+<section class="band"><div class="wrap wide">
+<h2 id="geometry">Video with Synchronized 3D Geometry</h2>
+<p class="section-note">Alongside each generated video, GEMS produces 3D meshes that line up with the generated frames.</p>
+
+<h3>Hand-object</h3>
+
+<div class="carousel-container" data-carousel>
+  <button class="carousel-btn prev" type="button" aria-label="Previous example"></button>
+  <button class="carousel-btn next" type="button" aria-label="Next example"></button>
+  <div class="carousel-viewport"><div class="carousel-track">
+
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case01825_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the knife to scrape off the plate.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case01825_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case01825_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case01825_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case01825_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case01280_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the box to pour in some the plate.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case01280_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case01280_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case01280_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case01280_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case00058_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the brush to brush the kettle.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case00058_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case00058_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case00058_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case00058_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case01641_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the spatula to put out the plate.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case01641_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case01641_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case01641_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case01641_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+
+  </div></div>
+  <div class="carousel-dots"></div>
+</div>
+
+<h3>Full body</h3>
+<div class="carousel-container" data-carousel>
+  <button class="carousel-btn prev" type="button" aria-label="Previous example"></button>
+  <button class="carousel-btn next" type="button" aria-label="Next example"></button>
+  <div class="carousel-viewport"><div class="carousel-track">
+
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo_body/ic02569_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man steps up to a stool, lowers himself onto it while holding its edges, sits on it for a few seconds, then rises, lets go of it and stands beside it.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo_body/ic02569_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02569_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02569_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02569_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo_body/ic02566_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man bends down and picks up a toolbox from the floor, carries it as he walks away and turns around, then carries it back and sets it down on the floor.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo_body/ic02566_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02566_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02566_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02566_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo_body/ic02565_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man bends down and picks up a toolbox from the floor, holds it out in front of himself at chest height, then lowers it and sets it back down on the floor.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo_body/ic02565_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02565_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02565_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02565_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+
+  </div></div>
+  <div class="carousel-dots"></div>
+</div>
+
+</div></section>
+
+<footer class="band footer"></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Failure moments of the egocentric examples, indexed by clip id.
+     rect = [left, top, width, height] in percent of the 672x384 frame.
+     type "missing" marks where an object should be but is not (dashed box). */
+  /* Artifact kinds and colors follow the paper's qualitative figure. */
+  var KINDS = {
+    distortion:  { name: "Distortion",  color: "#f0962e" },
+    extra:       { name: "Extra",       color: "#b24fd3" },
+    missing:     { name: "Missing",     color: "#3a9fe6" },
+    penetration: { name: "Penetration", color: "#d8475f" },
+    motion:      { name: "Implausible motion", color: "#0e9f9a" },
+    ref:         { name: "Corresponding detail", color: "#7386a3" }
+  };
+  /* kind "ref" boxes mark the corresponding region in our results (gray). */
+  var FAILURES = {
+    case00081_s0: [
+      { frame: 24, kind: "distortion",
+        boxes: [ { method: "matrix",    rect: [42.0, 36.0, 17.0, 25.0] },
+                 { method: "scar",      rect: [42.0, 39.0, 13.0, 26.0] },
+                 { method: "videorepa", rect: [41.0, 30.0, 13.0, 35.0] },
+                 { method: "gem",  kind: "ref", rect: [40.0, 28.0, 14.0, 32.0] },
+                 { method: "gems", kind: "ref", rect: [45.0, 35.0, 13.0, 27.0] } ] }
+    ],
+    oak01273_s0: [
+      { frame: 40, kind: "extra",
+        boxes: [ { method: "matrix", rect: [47.0, 35.0, 15.0, 20.0] },
+                 { method: "gem",  kind: "ref", rect: [38.0, 41.0, 17.0, 29.0] },
+                 { method: "gems", kind: "ref", rect: [39.0, 37.0, 17.0, 28.0] } ] }
+    ],
+    oak01499_s0: [
+      { frame: 24, kind: "extra",
+        boxes: [ { method: "wan_ft",    rect: [56.0, 14.0, 21.0, 46.0] },
+                 { method: "videorepa", rect: [56.0,  8.0, 26.0, 56.0] },
+                 { method: "gem",  kind: "ref", rect: [56.0, 19.0, 20.0, 43.0] },
+                 { method: "gems", kind: "ref", rect: [55.0, 20.0, 20.0, 43.0] } ] },
+      { frame: 40, kind: "motion",
+        boxes: [ { method: "matrix", rect: [53.0, 1.0, 26.0, 53.0] },
+                 { method: "scar",   rect: [56.0, 3.0, 32.0, 52.0] },
+                 { method: "gem",  kind: "ref", rect: [53.0, 34.0, 26.0, 36.0] },
+                 { method: "gems", kind: "ref", rect: [53.0, 30.0, 24.0, 48.0] } ] }
+    ],
+    h2o00078_s0: [
+      { frame: 32, kind: "missing",
+        boxes: [ { method: "wan_ft", rect: [42.0, 8.0, 20.0, 28.0] } ] },
+      { frame: 32, kind: "distortion",
+        boxes: [ { method: "matrix",    rect: [36.0, 36.0, 24.0, 28.0] },
+                 { method: "videorepa", rect: [42.0, 38.0, 20.0, 26.0] },
+                 { method: "gem",  kind: "ref", rect: [33.0, 28.0, 17.0, 38.0] },
+                 { method: "gems", kind: "ref", rect: [32.0, 22.0, 17.0, 46.0] } ] }
+    ],
+    h2o00125_s0: [
+      { frame: 28, kind: "distortion",
+        boxes: [ { method: "scar", rect: [34.0, 5.0, 31.0, 58.0] },
+                 { method: "gem",  kind: "ref", rect: [36.0, 4.0, 30.0, 58.0] },
+                 { method: "gems", kind: "ref", rect: [36.0, 2.0, 31.0, 62.0] } ] },
+      { frame: 28, kind: "extra",
+        boxes: [ { method: "wan_base", rect: [27.0, 78.0, 50.0, 21.0] } ] }
+    ],
+    h2o00020_s0: [
+      { frame: 24, kind: "extra",
+        boxes: [ { method: "matrix",    rect: [81.0, 38.0, 16.0, 29.0] },
+                 { method: "scar",      rect: [24.0, 46.0, 22.0, 28.0] },
+                 { method: "videorepa", rect: [51.0, 14.0, 14.0, 19.0] },
+                 { method: "gem",  kind: "ref", rect: [39.0, 11.0, 33.0, 30.0] },
+                 { method: "gems", kind: "ref", rect: [42.0, 11.0, 21.0, 28.0] } ] },
+      { frame: 24, kind: "missing",
+        boxes: [ { method: "wan_ft", rect: [48.0, 10.0, 22.0, 32.0] } ] }
+    ],
+    hoi00158_s0: [
+      { frame: 24, kind: "distortion",
+        boxes: [ { method: "wan_ft",    rect: [21.0, 32.0, 44.0, 28.0] },
+                 { method: "matrix",    rect: [ 8.0, 28.0, 57.0, 70.0] },
+                 { method: "videorepa", rect: [ 0.5,  0.5, 45.0, 42.0] },
+                 { method: "gem",  kind: "ref", rect: [21.0, 35.0, 47.0, 24.0] },
+                 { method: "gems", kind: "ref", rect: [33.0, 23.0, 35.0, 27.0] } ] }
+    ],
+    ic02565_s0: [
+      { frame: 20, kind: "distortion",
+        boxes: [ { method: "wan_base", rect: [32.0, 64.0, 33.0, 35.5] },
+                 { method: "wan_ft",   rect: [46.0, 35.0, 12.5, 16.0] },
+                 { method: "gem",  kind: "ref", rect: [59.0, 55.0, 11.0, 14.0] },
+                 { method: "gems", kind: "ref", rect: [56.5, 54.0, 14.5, 17.0] } ] }
+    ],
+    ic02564_s0: [
+      { frame: 20, kind: "penetration",
+        boxes: [ { method: "wan_ft", rect: [48.0, 16.0, 9.0, 24.0] } ] },
+      { frame: 28, kind: "distortion",
+        boxes: [ { method: "wan_base", rect: [14.0, 0.5, 20.0, 54.0] },
+                 { method: "gem",  kind: "ref", rect: [49.0, 20.0, 10.0, 20.0] },
+                 { method: "gems", kind: "ref", rect: [58.0, 13.0, 19.0, 27.0] } ] },
+      { frame: 44, kind: "missing",
+        boxes: [ { method: "wan_base", rect: [5.0, 8.0, 28.0, 60.0] },
+                 { method: "gem",  kind: "ref", rect: [50.0, 21.0, 10.0, 19.0] },
+                 { method: "gems", kind: "ref", rect: [56.0, 24.0, 14.0, 17.0] } ] }
+    ],
+    ic02546_s0: [
+      { frame: 28, kind: "distortion",
+        boxes: [ { method: "wan_base", rect: [59.0, 13.5, 14.0, 26.0] },
+                 { method: "gem",  kind: "ref", rect: [57.0, 58.0, 14.0, 30.0] },
+                 { method: "gems", kind: "ref", rect: [49.0, 58.0, 14.0, 29.0] } ] },
+      { frame: 40, kind: "missing",
+        boxes: [ { method: "wan_base", rect: [52.0, 55.0, 18.0, 18.0] },
+                 { method: "gem",  kind: "ref", rect: [60.0, 58.0, 13.0, 30.0] },
+                 { method: "gems", kind: "ref", rect: [48.5, 58.0, 14.0, 28.0] } ] }
+    ],
+    ic02560_s0: [
+      { frame: 12, kind: "penetration",
+        boxes: [ { method: "wan_ft", rect: [46.5, 64.0, 7.5, 14.0] } ] },
+      { frame: 20, kind: "extra",
+        boxes: [ { method: "wan_base", rect: [21.0, 74.0, 8.5, 14.0] },
+                 { method: "wan_base", rect: [31.0, 87.0, 9.5, 12.0] },
+                 { method: "gems", kind: "ref", rect: [66.0, 85.0, 8.5, 13.5] } ] },
+      { frame: 36, kind: "motion",
+        boxes: [ { method: "wan_ft", rect: [57.5, 64.5, 8.5, 12.0] } ] }
+    ],
+    case01825_s0: [
+      { frame: 12, kind: "penetration",
+        boxes: [ { method: "wan_ft", rect: [30.0, 35.0, 19.0, 27.0] },
+                 { method: "gem",  kind: "ref", rect: [31.0, 33.0, 18.0, 29.0] },
+                 { method: "gems", kind: "ref", rect: [33.0, 33.0, 16.0, 32.0] } ] },
+      { frame: 46, kind: "distortion",
+        boxes: [ { method: "wan_ft",    rect: [22.0, 48.0, 25.0, 36.0] },
+                 { method: "matrix",    rect: [33.0, 43.0, 16.0, 40.0] },
+                 { method: "scar",      rect: [13.0, 51.0, 31.0, 35.0] },
+                 { method: "videorepa", rect: [66.0, 49.0, 17.0, 41.0] },
+                 { method: "gem",  kind: "ref", rect: [30.0, 43.0, 18.0, 33.0] },
+                 { method: "gems", kind: "ref", rect: [30.0, 41.0, 16.0, 27.0] } ] },
+      { frame: 48, kind: "missing",
+        boxes: [ { method: "wan_ft", rect: [58.8, 18.2, 20.8, 44.3] },
+                 { method: "gem",  kind: "ref", rect: [58.0, 16.0, 20.0, 58.0] },
+                 { method: "gems", kind: "ref", rect: [58.0, 22.0, 20.0, 58.0] } ] }
+    ]
+  };
+  var FPS = 8;            /* every method video: 49 frames at 8 fps */
+  var HOLD_MS = 3000;     /* automatic pause at a failure frame */
+  var HAS_RVFC = typeof HTMLVideoElement !== "undefined" &&
+                 "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+
+  function playAll(vids) {
+    vids.forEach(function (v) { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } });
+  }
+
+  /* failure moments of one slide: automatic hold, boxes, pills */
+  function setupFailures(slide, vids, list) {
+    var lead = vids[0];
+    var cells = {};
+    Array.prototype.forEach.call(slide.querySelectorAll(".video-cell[data-method]"), function (c) {
+      cells[c.getAttribute("data-method")] = c;
+    });
+    /* group entries that share a frame: one automatic hold shows all of them */
+    var groups = [];
+    list.forEach(function (it, i) {
+      var g = groups.filter(function (x) { return x.frame === it.frame; })[0];
+      if (!g) { g = { frame: it.frame, items: [] }; groups.push(g); }
+      g.items.push(i);
+    });
+    groups.sort(function (a, b) { return a.frame - b.frame; });
+
+    /* pills */
+    var bar = slide.querySelector(".moments");
+    var playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.textContent = "Play all";
+    bar.appendChild(playBtn);
+    var pills = list.map(function (it) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      var fr = document.createElement("span");
+      fr.className = "fr";
+      var sw = document.createElement("span");
+      sw.className = "swatch k-" + it.kind;
+      b.appendChild(sw);
+      b.appendChild(document.createTextNode(KINDS[it.kind].name + " · "));
+      fr.textContent = "frame " + it.frame;
+      b.appendChild(fr);
+      bar.appendChild(b);
+      return b;
+    });
+
+    /* the script loops the videos itself, so a failure on the last frame
+       is reached before the clip wraps around */
+    vids.forEach(function (v) { v.loop = false; });
+
+    var active = true;     /* slide is the shown one and on screen */
+    var holding = false;   /* paused on a failure frame, boxes shown */
+    var holdT = -1;
+    var timer = null;
+    var fired = groups.map(function () { return false; });
+    var shown = [];        /* box elements and flagged labels currently on screen */
+
+    function frameOf(t) { return Math.floor(t * FPS + 1e-3); }
+
+    /* a group counts as already passed when playback starts at or after its frame */
+    function syncFired(t) {
+      var f = frameOf(t);
+      groups.forEach(function (g, k) { fired[k] = g.frame <= f; });
+    }
+
+    function clearMarks() {
+      shown.forEach(function (el) {
+        if (el.classList.contains("fail-box")) el.parentNode.removeChild(el);
+        else el.classList.remove("flag");
+      });
+      shown = [];
+      pills.forEach(function (b) { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+    }
+
+    function showItems(idxs) {
+      clearMarks();
+      idxs.forEach(function (i) {
+        list[i].boxes.forEach(function (bx) {
+          var cell = cells[bx.method];
+          if (!cell) return;
+          var box = document.createElement("div");
+          var kind = bx.kind || list[i].kind;
+          box.className = "fail-box k-" + kind;
+          box.style.left = bx.rect[0] + "%";
+          box.style.top = bx.rect[1] + "%";
+          box.style.width = bx.rect[2] + "%";
+          box.style.height = bx.rect[3] + "%";
+          cell.querySelector(".video-frame").appendChild(box);
+          shown.push(box);
+          var lab = cell.querySelector(".video-label");
+          if (kind !== "ref" && shown.indexOf(lab) < 0) {
+            lab.style.setProperty("--flag", KINDS[kind].color);
+            lab.classList.add("flag"); shown.push(lab);
+          }
+        });
+        pills[i].classList.add("active");
+        pills[i].setAttribute("aria-pressed", "true");
+      });
+    }
+
+    function clearHold() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      holding = false;
+      holdT = -1;
+      clearMarks();
+    }
+
+    /* pause every video on the frame and show the boxes;
+       auto: resume after HOLD_MS, otherwise stay until the user plays */
+    function hold(frame, idxs, auto) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      holding = true;
+      holdT = (frame + 0.5) / FPS;
+      vids.forEach(function (v) { if (!v.paused) v.pause(); });
+      vids.forEach(function (v) { v.currentTime = holdT; });
+      syncFired(holdT);
+      showItems(idxs);
+      if (auto) timer = setTimeout(resume, HOLD_MS);
+    }
+
+    function restart() {
+      clearHold();
+      vids.forEach(function (v) { v.currentTime = 0; });
+      syncFired(0);
+      playAll(vids);
+    }
+
+    function resume() {
+      timer = null;
+      var atEnd = lead.ended || (lead.duration > 0 && lead.duration - lead.currentTime < 1.5 / FPS);
+      clearHold();
+      if (!active) return;
+      if (atEnd) restart(); else playAll(vids);
+    }
+
+    function check(t) {
+      if (!active || holding || lead.paused || lead.seeking) return;
+      var f = frameOf(t);
+      for (var k = 0; k < groups.length; k++) {
+        if (!fired[k] && f >= groups[k].frame) {
+          fired[k] = true;
+          hold(groups[k].frame, groups[k].items, true);
+          return;
+        }
+      }
+    }
+
+    /* frame watcher on the lead video: requestVideoFrameCallback when available
+       (called once per presented frame), else requestAnimationFrame polling */
+    var watching = false, watchId = null;
+    function startWatch() {
+      if (watching) return;
+      watching = true;
+      if (HAS_RVFC) {
+        var onFrame = function (now, meta) {
+          if (!watching) return;
+          check(meta && typeof meta.mediaTime === "number" ? meta.mediaTime : lead.currentTime);
+          if (watching) watchId = lead.requestVideoFrameCallback(onFrame);
+        };
+        watchId = lead.requestVideoFrameCallback(onFrame);
+      } else {
+        var tick = function () {
+          if (!watching) return;
+          check(lead.currentTime);
+          if (watching) watchId = requestAnimationFrame(tick);
+        };
+        watchId = requestAnimationFrame(tick);
+      }
+    }
+    function stopWatch() {
+      if (!watching) return;
+      watching = false;
+      if (watchId !== null) {
+        if (HAS_RVFC) lead.cancelVideoFrameCallback(watchId); else cancelAnimationFrame(watchId);
+      }
+      watchId = null;
+    }
+
+    lead.addEventListener("play", function () { if (!lead.paused) startWatch(); });
+    lead.addEventListener("pause", function () { if (lead.paused) stopWatch(); });
+    lead.addEventListener("seeking", function () {
+      syncFired(lead.currentTime);
+      /* a seek away from the held frame is the user's: drop the boxes, stay paused */
+      if (holding && Math.abs(lead.currentTime - holdT) > 0.02) clearHold();
+    });
+    /* end of the clip: a failure on the last frame is held here, then all restart */
+    lead.addEventListener("ended", function () {
+      stopWatch();
+      if (!active || holding) return;
+      for (var k = 0; k < groups.length; k++) {
+        if (!fired[k]) { fired[k] = true; hold(groups[k].frame, groups[k].items, true); return; }
+      }
+      restart();
+    });
+
+    playBtn.addEventListener("click", function () { active = true; restart(); });
+    pills.forEach(function (b, i) {
+      b.addEventListener("click", function () { hold(list[i].frame, [i], false); });
+    });
+
+    return {
+      isHeld: function () { return holding; },
+      /* any play the script did not start ends a hold */
+      onUserPlay: function () { if (holding) clearHold(); },
+      halt: function () { active = false; clearHold(); stopWatch(); },
+      wake: function () { active = true; }
+    };
+  }
+
+  /* keep every video of one slide on the same frame.
+     Each handler only acts on videos whose state differs from the source,
+     so forwarded events die out after one hop instead of looping.
+     Events that arrive after the state already changed again are ignored. */
+  function setupSync(slide) {
+    var vids = Array.prototype.slice.call(slide.querySelectorAll("video"));
+    if (vids.length < 2) return;
+    var clip = slide.getAttribute("data-clip");
+    var ctrl = clip && FAILURES[clip] ? setupFailures(slide, vids, FAILURES[clip]) : null;
+    slide.gemsSync = ctrl;
+    vids.forEach(function (src) {
+      src.addEventListener("play", function () {
+        if (src.paused) return;
+        if (ctrl) ctrl.onUserPlay();
+        vids.forEach(function (v) {
+          if (v === src || !v.paused) return;
+          if (Math.abs(v.currentTime - src.currentTime) > 0.08) v.currentTime = src.currentTime;
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        });
+      });
+      src.addEventListener("pause", function () {
+        if (src.ended || !src.paused) return;
+        vids.forEach(function (v) { if (v !== src && !v.paused) v.pause(); });
+      });
+      src.addEventListener("seeked", function () {
+        vids.forEach(function (v) {
+          if (v !== src && Math.abs(v.currentTime - src.currentTime) > 0.08) v.currentTime = src.currentTime;
+        });
+      });
+    });
+    /* correct slow drift during playback, using the first video as clock */
+    var lead = vids[0];
+    lead.addEventListener("timeupdate", function () {
+      if (lead.paused || lead.seeking) return;
+      vids.forEach(function (v) {
+        if (v === lead || v.paused || v.seeking) return;
+        var d = Math.abs(v.currentTime - lead.currentTime);
+        if (d > 0.15 && d < lead.duration - 0.3) v.currentTime = lead.currentTime;
+      });
+    });
+  }
+
+  /* carousel with lazy video loading */
+  function setupCarousel(root) {
+    var track = root.querySelector(".carousel-track");
+    var slides = Array.prototype.slice.call(root.querySelectorAll(".carousel-slide"));
+    var dotsBox = root.querySelector(".carousel-dots");
+    var idx = 0, visible = false;
+    var dots = slides.map(function (_, i) {
+      var d = document.createElement("button");
+      d.type = "button";
+      d.setAttribute("aria-label", "Show example " + (i + 1));
+      d.addEventListener("click", function () { go(i); });
+      dotsBox.appendChild(d);
+      return d;
+    });
+    function videosOf(s) { return Array.prototype.slice.call(s.querySelectorAll("video")); }
+    function activate(s) {
+      if (!visible) return;  /* nothing is fetched until the carousel scrolls into view */
+      if (s.gemsSync) s.gemsSync.wake();
+      videosOf(s).forEach(function (v) {
+        if (!v.getAttribute("src") && v.dataset.src) { v.src = v.dataset.src; v.load(); }
+      });
+      if (s.gemsSync && s.gemsSync.isHeld()) return;  /* keep a failure frame on screen */
+      videosOf(s).forEach(function (v) {
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      });
+    }
+    function deactivate(s) {
+      if (s.gemsSync) s.gemsSync.halt();  /* cancel a pending resume and remove boxes */
+      videosOf(s).forEach(function (v) { if (!v.paused) v.pause(); });
+    }
+    function go(i) {
+      var n = slides.length;
+      i = ((i % n) + n) % n;
+      if (i !== idx) deactivate(slides[idx]);
+      idx = i;
+      track.style.transform = "translateX(" + (-100 * idx) + "%)";
+      dots.forEach(function (d, k) { d.classList.toggle("active", k === idx); });
+      slides.forEach(function (s, k) { s.setAttribute("aria-hidden", k === idx ? "false" : "true"); });
+      activate(slides[idx]);
+    }
+    root.querySelector(".carousel-btn.prev").addEventListener("click", function () { go(idx - 1); });
+    root.querySelector(".carousel-btn.next").addEventListener("click", function () { go(idx + 1); });
+    /* play only while the carousel is on screen */
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          visible = en.isIntersecting;
+          if (visible) activate(slides[idx]); else deactivate(slides[idx]);
+        });
+      }, { threshold: 0.15 }).observe(root);
+    } else {
+      visible = true;
+    }
+    go(0);
+  }
+
+  document.querySelectorAll("[data-sync]").forEach(setupSync);
+  document.querySelectorAll("[data-carousel]").forEach(setupCarousel);
+})();
+</script>
+<script>
+/* While failure boxes are shown, hide the native controls of that slide's videos
+   so the paused frame and the boxes are not covered by the control bar. */
+(function(){
+  document.querySelectorAll('.carousel-slide').forEach(function(slide){
+    if(!slide.querySelector('.video-frame')) return;
+    var vids = slide.querySelectorAll('video');
+    new MutationObserver(function(){
+      var held = !!slide.querySelector('.fail-box');
+      vids.forEach(function(v){ v.controls = !held; });
+    }).observe(slide, {childList:true, subtree:true});
+  });
+})();
+</script>
+</body>
+</html>
