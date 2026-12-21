@@ -51,7 +51,7 @@ h2{font-family:var(--title-font);text-align:center;font-size:32px;font-weight:60
   line-height:1.125;margin:0 0 20px}
 h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:600;color:var(--title);
   line-height:1.25;margin:40px 0 16px}
-.section-note{font-size:16px;line-height:1.5;text-align:justify;max-width:960px;margin:0 auto 24px}
+.section-note{font-size:16px;line-height:1.5;text-align:center;text-wrap:balance;max-width:960px;margin:0 auto 24px}
 .overview-text{font-size:16px;line-height:1.5;text-align:justify;margin:24px 0 0}
 
 /* figures */
@@ -195,7 +195,7 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
 
 <section class="band"><div class="wrap wide">
 <h2 id="ego">Egocentric Hand-Object Interaction</h2>
-<p class="section-note">All methods start from the same first frame, text instruction and random seed, on the same backbone (Wan2.2-5B). Videos play at half speed. In-domain examples come from the datasets used for training.</p>
+<p class="section-note">All methods start from the same first frame, text instruction and random seed, on the same backbone (Wan2.2-5B). Videos play at half speed. In-domain examples come from the datasets used for training. For the out-of-domain examples, we evaluate on H2O and HOI4D without fine-tuning on either dataset.</p>
 
 <h3>In-domain: TACO, OakInk2</h3>
 
@@ -203,6 +203,42 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
   <button class="carousel-btn prev" type="button" aria-label="Previous example"></button>
   <button class="carousel-btn next" type="button" aria-label="Next example"></button>
   <div class="carousel-viewport"><div class="carousel-track">
+
+    <!-- case01825_s0: knife -->
+    <div class="carousel-slide" data-sync data-clip="case01825_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/case01825_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; TACO</div><p class="cond-prompt">&ldquo;Use the knife to scrape off the plate.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- oak01499_s0: OakInk2 green mug -->
+    <div class="carousel-slide" data-sync data-clip="oak01499_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/oak01499_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; OakInk2</div><p class="cond-prompt">&ldquo;Stir in the green mug with the rod.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
 
     <!-- case00081_s0: brush and board -->
     <div class="carousel-slide" data-sync data-clip="case00081_s0">
@@ -240,38 +276,84 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
       <div class="moments"></div>
     </div>
 
-    <!-- case01825_s0: knife -->
-    <div class="carousel-slide" data-sync data-clip="case01825_s0">
+  </div></div>
+  <div class="carousel-dots"></div>
+</div>
+
+<h3>Out-of-domain: H2O, HOI4D</h3>
+<div class="carousel-container" data-carousel>
+  <button class="carousel-btn prev" type="button" aria-label="Previous example"></button>
+  <button class="carousel-btn next" type="button" aria-label="Next example"></button>
+  <div class="carousel-viewport"><div class="carousel-track">
+
+    <!-- h2o00281_s0: H2O spray -->
+    <div class="carousel-slide" data-sync data-clip="h2o00281_s0">
       <div class="cond">
-        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/case01825_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
-        <div class="cond-text"><div class="cond-label">Text instruction &middot; TACO</div><p class="cond-prompt">&ldquo;Use the knife to scrape off the plate.&rdquo;</p></div>
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/h2o00281_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; H2O</div><p class="cond-prompt">&ldquo;Spray spray.&rdquo;</p></div>
       </div>
       <div class="video-grid grid-ego">
-        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/case01825_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/h2o00281_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/h2o00281_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/h2o00281_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/h2o00281_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/h2o00281_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/h2o00281_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/h2o00281_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
       </div>
       <div class="moments"></div>
     </div>
 
-    <!-- oak01499_s0: OakInk2 green mug -->
-    <div class="carousel-slide" data-sync data-clip="oak01499_s0">
+    <!-- hoi00079_s0: HOI4D light blue chair -->
+    <div class="carousel-slide" data-sync data-clip="hoi00079_s0">
       <div class="cond">
-        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/oak01499_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
-        <div class="cond-text"><div class="cond-label">Text instruction &middot; OakInk2</div><p class="cond-prompt">&ldquo;Stir in the green mug with the rod.&rdquo;</p></div>
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/hoi00079_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; HOI4D</div><p class="cond-prompt">&ldquo;Pick up the chair with both hands, carry it, and put it down.&rdquo;</p></div>
       </div>
       <div class="video-grid grid-ego">
-        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
-        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/oak01499_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/hoi00079_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/hoi00079_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/hoi00079_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/hoi00079_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/hoi00079_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/hoi00079_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/hoi00079_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- h2o00020_s0: H2O cocoa -->
+    <div class="carousel-slide" data-sync data-clip="h2o00020_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/h2o00020_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; H2O</div><p class="cond-prompt">&ldquo;Put in cocoa.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/h2o00020_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/h2o00020_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/h2o00020_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/h2o00020_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/h2o00020_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/h2o00020_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/h2o00020_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+      </div>
+      <div class="moments"></div>
+    </div>
+
+    <!-- hoi00055_s0: HOI4D pink chair -->
+    <div class="carousel-slide" data-sync data-clip="hoi00055_s0">
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/ego/hoi00055_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction &middot; HOI4D</div><p class="cond-prompt">&ldquo;Pick up the chair with both hands, carry it, and put it down.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-ego">
+        <div class="video-cell" data-method="wan_base"><div class="video-label">Wan2.2 base</div><div class="video-frame"><video data-src="videos/ego/hoi00055_s0/wan_base.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="wan_ft"><div class="video-label">Wan2.2 finetuned</div><div class="video-frame"><video data-src="videos/ego/hoi00055_s0/wan_ft.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="matrix"><div class="video-label">MATRIX</div><div class="video-frame"><video data-src="videos/ego/hoi00055_s0/matrix.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="scar"><div class="video-label">SCAR</div><div class="video-frame"><video data-src="videos/ego/hoi00055_s0/scar.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="videorepa"><div class="video-label">VideoREPA</div><div class="video-frame"><video data-src="videos/ego/hoi00055_s0/videorepa.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gem"><div class="video-label ours">GEM (ours)</div><div class="video-frame"><video data-src="videos/ego/hoi00055_s0/gem.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
+        <div class="video-cell" data-method="gems"><div class="video-label ours">GEMS (ours)</div><div class="video-frame"><video data-src="videos/ego/hoi00055_s0/gems.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div></div>
       </div>
       <div class="moments"></div>
     </div>
@@ -390,38 +472,14 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
 
     <div class="carousel-slide" data-sync>
       <div class="cond">
-        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case01825_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
-        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the knife to scrape off the plate.&rdquo;</p></div>
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/oak00059_s0/input.jpg" width="672" height="384" alt="One hand holds a blue bowl over a white plate while the other holds a wooden spoon" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Scrape the content with the spoon from the bowl to the plate.&rdquo;</p></div>
       </div>
       <div class="video-grid grid-4">
-        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case01825_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case01825_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case01825_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case01825_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-      </div>
-    </div>
-    <div class="carousel-slide" data-sync>
-      <div class="cond">
-        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case01280_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
-        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the box to pour in some the plate.&rdquo;</p></div>
-      </div>
-      <div class="video-grid grid-4">
-        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case01280_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case01280_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case01280_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case01280_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-      </div>
-    </div>
-    <div class="carousel-slide" data-sync>
-      <div class="cond">
-        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case00058_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
-        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the brush to brush the kettle.&rdquo;</p></div>
-      </div>
-      <div class="video-grid grid-4">
-        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case00058_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case00058_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case00058_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case00058_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label">Wan2.2 finetuned</div><video data-src="videos/geo/oak00059_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/oak00059_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/oak00059_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/oak00059_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
       </div>
     </div>
     <div class="carousel-slide" data-sync>
@@ -430,10 +488,34 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
         <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the spatula to put out the plate.&rdquo;</p></div>
       </div>
       <div class="video-grid grid-4">
-        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo/case01641_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label">Wan2.2 finetuned</div><video data-src="videos/geo/case01641_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
         <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case01641_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
         <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case01641_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
         <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case01641_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case00058_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the brush to brush the kettle.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 finetuned</div><video data-src="videos/geo/case00058_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case00058_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case00058_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case00058_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+      </div>
+    </div>
+    <div class="carousel-slide" data-sync>
+      <div class="cond">
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo/case01280_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;Use the box to pour in some the plate.&rdquo;</p></div>
+      </div>
+      <div class="video-grid grid-4">
+        <div class="video-cell"><div class="video-label">Wan2.2 finetuned</div><video data-src="videos/geo/case01280_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo/case01280_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo/case01280_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo/case01280_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
       </div>
     </div>
 
@@ -449,14 +531,14 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
 
     <div class="carousel-slide" data-sync>
       <div class="cond">
-        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo_body/ic02569_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
-        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man steps up to a stool, lowers himself onto it while holding its edges, sits on it for a few seconds, then rises, lets go of it and stands beside it.&rdquo;</p></div>
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo_body/ic02555_s0/input.jpg" width="672" height="384" alt="A man stands behind a green suitcase with its handle extended" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man grabs the handle of a suitcase, tilts it back and wheels it across the floor, then rolls it upright back and forth before letting go and walking away from it.&rdquo;</p></div>
       </div>
       <div class="video-grid grid-4">
-        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo_body/ic02569_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02569_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02569_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02569_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label">Wan2.2 base</div><video data-src="videos/geo_body/ic02555_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02555_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02555_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02555_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
       </div>
     </div>
     <div class="carousel-slide" data-sync>
@@ -465,7 +547,7 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
         <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man bends down and picks up a toolbox from the floor, carries it as he walks away and turns around, then carries it back and sets it down on the floor.&rdquo;</p></div>
       </div>
       <div class="video-grid grid-4">
-        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo_body/ic02566_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label">Wan2.2 base</div><video data-src="videos/geo_body/ic02566_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
         <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02566_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
         <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02566_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
         <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02566_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
@@ -473,14 +555,14 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
     </div>
     <div class="carousel-slide" data-sync>
       <div class="cond">
-        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo_body/ic02565_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
-        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man bends down and picks up a toolbox from the floor, holds it out in front of himself at chest height, then lowers it and sets it back down on the floor.&rdquo;</p></div>
+        <figure class="cond-img"><div class="cond-label">Input image</div><img src="videos/geo_body/ic02569_s0/input.jpg" width="672" height="384" alt="Input first frame" loading="lazy" decoding="async"></figure>
+        <div class="cond-text"><div class="cond-label">Text instruction</div><p class="cond-prompt">&ldquo;A man steps up to a stool, lowers himself onto it while holding its edges, sits on it for a few seconds, then rises, lets go of it and stands beside it.&rdquo;</p></div>
       </div>
       <div class="video-grid grid-4">
-        <div class="video-cell"><div class="video-label">Wan2.2 baseline</div><video data-src="videos/geo_body/ic02565_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02565_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02565_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
-        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02565_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label">Wan2.2 base</div><video data-src="videos/geo_body/ic02569_s0/wan.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours</div><video data-src="videos/geo_body/ic02569_s0/ours.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: 3D meshes</div><video data-src="videos/geo_body/ic02569_s0/mesh.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
+        <div class="video-cell"><div class="video-label ours">Ours: meshes on video</div><video data-src="videos/geo_body/ic02569_s0/overlay.mp4" width="672" height="384" autoplay loop muted playsinline controls preload="none"></video></div>
       </div>
     </div>
 
@@ -536,22 +618,18 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
                  { method: "gem",  kind: "ref", rect: [53.0, 34.0, 26.0, 36.0] },
                  { method: "gems", kind: "ref", rect: [53.0, 30.0, 24.0, 48.0] } ] }
     ],
-    h2o00078_s0: [
-      { frame: 32, kind: "missing",
-        boxes: [ { method: "wan_ft", rect: [42.0, 8.0, 20.0, 28.0] } ] },
-      { frame: 32, kind: "distortion",
-        boxes: [ { method: "matrix",    rect: [36.0, 36.0, 24.0, 28.0] },
-                 { method: "videorepa", rect: [42.0, 38.0, 20.0, 26.0] },
-                 { method: "gem",  kind: "ref", rect: [33.0, 28.0, 17.0, 38.0] },
-                 { method: "gems", kind: "ref", rect: [32.0, 22.0, 17.0, 46.0] } ] }
+    hoi00079_s0: [
+      { frame: 26, kind: "distortion",
+        boxes: [ { method: "videorepa", rect: [34.5, 34.0, 39.0, 65.5] },
+                 { method: "gem",  kind: "ref", rect: [23.0, 48.0, 43.0, 51.5] },
+                 { method: "gems", kind: "ref", rect: [22.0, 48.0, 44.0, 51.5] } ] }
     ],
-    h2o00125_s0: [
-      { frame: 28, kind: "distortion",
-        boxes: [ { method: "scar", rect: [34.0, 5.0, 31.0, 58.0] },
-                 { method: "gem",  kind: "ref", rect: [36.0, 4.0, 30.0, 58.0] },
-                 { method: "gems", kind: "ref", rect: [36.0, 2.0, 31.0, 62.0] } ] },
-      { frame: 28, kind: "extra",
-        boxes: [ { method: "wan_base", rect: [27.0, 78.0, 50.0, 21.0] } ] }
+    h2o00281_s0: [
+      { frame: 24, kind: "distortion",
+        boxes: [ { method: "wan_base",  rect: [61.0, 64.0, 24.0, 35.5] },
+                 { method: "videorepa", rect: [48.0,  2.0, 10.0, 18.0] },
+                 { method: "gem",  kind: "ref", rect: [64.0, 14.0, 17.0, 40.0] },
+                 { method: "gems", kind: "ref", rect: [54.0,  5.0, 15.0, 47.0] } ] }
     ],
     h2o00020_s0: [
       { frame: 24, kind: "extra",
@@ -563,13 +641,12 @@ h3{font-family:var(--title-font);text-align:center;font-size:22px;font-weight:60
       { frame: 24, kind: "missing",
         boxes: [ { method: "wan_ft", rect: [48.0, 10.0, 22.0, 32.0] } ] }
     ],
-    hoi00158_s0: [
-      { frame: 24, kind: "distortion",
-        boxes: [ { method: "wan_ft",    rect: [21.0, 32.0, 44.0, 28.0] },
-                 { method: "matrix",    rect: [ 8.0, 28.0, 57.0, 70.0] },
-                 { method: "videorepa", rect: [ 0.5,  0.5, 45.0, 42.0] },
-                 { method: "gem",  kind: "ref", rect: [21.0, 35.0, 47.0, 24.0] },
-                 { method: "gems", kind: "ref", rect: [33.0, 23.0, 35.0, 27.0] } ] }
+    hoi00055_s0: [
+      { frame: 22, kind: "distortion",
+        boxes: [ { method: "matrix", rect: [25.0, 18.0, 30.0, 40.0] },
+                 { method: "scar",   rect: [29.0, 13.0, 38.0, 42.0] },
+                 { method: "gem",  kind: "ref", rect: [25.0, 17.0, 43.0, 40.0] },
+                 { method: "gems", kind: "ref", rect: [29.0, 19.0, 43.0, 43.0] } ] }
     ],
     ic02565_s0: [
       { frame: 20, kind: "distortion",
